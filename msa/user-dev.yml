@@ -4,7 +4,7 @@
 # ================================
 spring:
   application:
-    name: USER-SERVICE                 # Config Server에서 식별할 앱 이름
+    name: user-service             # Config Server에서 식별할 앱 이름
   config:
     activate:
       on-profile: dev                  # 이 파일은 dev 프로필에서만 활성화
@@ -14,13 +14,13 @@ spring:
       auto-index-creation: true
       uuid-representation: standard
     redis:
-      uri: "redis://:${REDIS_PASSWORD}@localhost:6379"
+      uri: "redis://:${REDIS_DB}@localhost:6379"
   mail:
     host: smtp.naver.com
     port: 465
     username: ruby129@naver.com
     password: ${MAIL_PASSWORD}
-    protocol: smtps
+    protocol: smtp
     default-encoding: UTF-8
     properties:
       mail:
@@ -70,6 +70,8 @@ jwt:
       valid:
         time: "7200"                   # Refresh Token 2시간
       name: jwtRefreshToken
+    cookie:
+      domain: localhost
   secret:
     # ⚠️ 개발 전용 키 — 운영에 반입 금지! (32바이트 이상 Base64 권장)
     key: "Ixp3HCXOS5Hi0py81JF610NG5nvySPjBq3VQXPmwsLI="

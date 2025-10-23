@@ -4,64 +4,77 @@
 # ================================
 spring:
   application:
-    name: USER-SERVICE                 # Config Server에서 식별할 앱 이름
+    name: user-service            # Config Server에서 식별할 앱 이름
   config:
     activate:
       on-profile: prod                 # 이 파일은 prod 프로필에서만 활성화
   data:
     mongodb:
-      # ▶ 운영: 하드코딩 금지. 환경변수/시크릿로 주입!
-      #  - K8s라면 Service FQDN 사용 권장 (예: mongo-svc.default.svc.cluster.local)
-      host: ${MONGO_HOST:mongo-svc.default.svc.cluster.local}
-      port: ${MONGO_PORT:27017}
-      database: ${MONGO_DB:mydb}
-      username: ${MONGO_USER}          # 시크릿/환경변수로만 주입
-      password: ${MONGO_PASSWORD}      # 시크릿/환경변수로만 주입
-      auto-index-creation: true        # 필요한 컬렉션에 한해 사용. 대규모 트래픽 시 주의
+      host: ${MONGO_HOST}
+      port: ${MONGO_PORT}
+      database: ${MONGO_DB}
+      username: ${MONGO_USER}
+      password: ${MONGO_PASSWORD}
+      auto-index-creation: true
       uuid-representation: standard
-      # ※ 복제셋/옵션이 많다면 uri 사용을 고려:
-      # spring.data.mongodb.uri: ${MONGODB_URI}
+    redis:
+      host: ${REDIS_HOST}
+      port: 6379
+      password: ${REDIS_PASSWORD}
+
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true # Use SSL for port 465
+            trust: smtp.naver.com
+        debug: true # Re-adding debug logging for verification
 
 server:
-  port: 11000                          # 유저 서비스 HTTP 포트
-  shutdown: graceful                   # 롤링 업데이트/무중단 배포에 유리
+  port: 11000
+  shutdown: graceful
 
 management:
   server:
-    address: 0.0.0.0                   # 컨테이너/K8s 환경: 모든 인터페이스 바인딩
-    port: 11001                        # Actuator 포트 (외부 노출은 Service/NetworkPolicy로 제어)
+    address: 0.0.0.0
+    port: 11001
   endpoints:
     web:
       exposure:
-        include:
-          - health
-          - info
-          - prometheus                 # Prometheus 사용 시에만
+        include: health
   endpoint:
     health:
-      show-details: when_authorized    # 인증된 호출만 상세 정보
+      show-details: when_authorized
     shutdown:
-      enabled: false                   # 운영 종료 엔드포인트 차단
+      enabled: false
   info:
     env:
-      enabled: false                   # 민감 정보 노출 방지 (필요 시 true)
+      enabled: false
 
 logging:
   level:
     root: INFO
     org.springframework.data.mongodb: INFO
 
-# JWT (운영) — 절대 깃에 저장하지 말고 환경변수/시크릿로만 주입
+# JWT (운영)
 jwt:
   token:
     creator: cuecoder
     access:
       valid:
-        time: "300"                    # Access Token 5분 (짧게 유지 권장)
+        time: "300"
       name: jwtAccessToken
     refresh:
       valid:
-        time: "3600"                   # Refresh Token 1시간
+        time: "3600"
       name: jwtRefreshToken
+    cookie:
+      domain: .cuecode.kr
   secret:
-    key: ${JWT_SECRET}                 # 예: K8s Secret, Vault, NCP Secret Manager 등
+    key: ${JWT_SECRET}
